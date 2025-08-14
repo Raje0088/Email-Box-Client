@@ -1,0 +1,31 @@
+
+.main{
+    width: 100%;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background:linear-gradient(45deg, rgb(45, 45, 46), rgba(198, 198, 201, 0.5));
+}
+.form{
+    width: 40%;
+    height: auto;
+    background:linear-gradient(0deg, rgb(84, 46, 253), rgb(195, 160, 252));
+    display: flex;
+    flex-direction: column;
+    gap:20px;
+    padding:20px;
+    border:2px solid black;
+    border-radius: 10px;
+    color:white;
+    box-shadow: 2px 2px 5px rgb(115, 85, 250);
+}
+.content-center{
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+.space{
+    margin:10px;
+}
