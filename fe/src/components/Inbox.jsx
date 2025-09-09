@@ -5,18 +5,41 @@ import { FaRegBookmark } from "react-icons/fa6";
 import { AiOutlineDelete } from "react-icons/ai";
 import { GoDotFill } from "react-icons/go";
 import axios from "axios";
-const Inbox = () => {
+import OpenEmail from "./OpenEmail";
+import { useSelector, useDispatch } from "react-redux";
+import {
+  inboxActions,
+  selectedEmailActions,
+  TotalEmailActions,
+  TotalImpActions,
+} from "../store/Redux";
+
+const Inbox = ({ type = "inbox" }) => {
+  const [sendAllMail, setSendAllMail] = useState([]);
   const [sendMail, setSendMail] = useState([]);
+  const dispatch = useDispatch();
 
   useEffect(() => {
     fetchEmail();
   }, []);
-
+  useEffect(() => {
+    let data;
+    if (type === "important") {
+      data = sendAllMail.filter((item) => item.important_db === true);
+    } else {
+      data = sendAllMail;
+    }
+    setSendMail(data);
+  }, [type]);
   const fetchEmail = async () => {
     try {
       const result = await axios.get("http://localhost:3000/user/get-email");
-      console.log("email list", result.data.result);
-      setSendMail(result.data.result);
+      console.log("email list", result.data);
+      let data = result.data.result;
+      setSendAllMail(data);
+      setSendMail(data);
+      dispatch(TotalEmailActions.displayTotalEmail(result.data.totalUnread));
+      dispatch(TotalImpActions.displayImpCount(result.data.totalBoomark));
     } catch (err) {
       console.log("internal error", err);
     }
@@ -31,13 +54,16 @@ const Inbox = () => {
       fetchEmail();
     } catch (err) {}
   };
-  const handleMarkAsRead = async (id) => {
+  const handleMarkAsRead = async (id, item) => {
     try {
       const result = await axios.put(
         `http://localhost:3000/user/markasread/${id}`
       );
       console.log("bookmark", result.data.result);
       fetchEmail();
+
+      dispatch(selectedEmailActions.EmailData(item));
+      dispatch(inboxActions.TogglerFun(true));
     } catch (err) {}
   };
   const handleMailDelete = async (id) => {
@@ -65,7 +91,7 @@ const Inbox = () => {
           <button>Next</button>
         </div>
       </nav>
-      {sendMail.length > 0 ? (
+      {sendMail?.length > 0 ? (
         <div className={styles.content}>
           <Table striped bordered hover>
             <thead>
@@ -80,12 +106,7 @@ const Inbox = () => {
             </thead>
             <tbody>
               {sendMail.map((item, idx) => (
-                <tr
-                  key={item._id}
-                  onClick={() => {
-                    handleMarkAsRead(item._id);
-                  }}
-                >
+                <tr key={item._id}>
                   <td>
                     <GoDotFill
                       style={
@@ -107,12 +128,30 @@ const Inbox = () => {
                       }}
                     />
                   </td>
-                  <td>{idx + 1}</td>
-                  <td>{item.subject_db}</td>
-                  <td>{item.emailTo_db}</td>
+                  <td
+                    onClick={() => {
+                      handleMarkAsRead(item._id, item);
+                    }}
+                  >
+                    {idx + 1}
+                  </td>
+                  <td
+                    onClick={() => {
+                      handleMarkAsRead(item._id, item);
+                    }}
+                  >
+                    {item.subject_db}
+                  </td>
+                  <td
+                    onClick={() => {
+                      handleMarkAsRead(item._id, item);
+                    }}
+                  >
+                    {item.emailTo_db}
+                  </td>
                   <td>
                     <AiOutlineDelete
-                    className={styles.icondel}
+                      className={styles.icondel}
                       onClick={() => {
                         handleMailDelete(item._id);
                       }}
@@ -124,7 +163,9 @@ const Inbox = () => {
           </Table>
         </div>
       ) : (
-        <div className={styles.content}><h2>No Mail Found</h2></div>
+        <div className={styles.content}>
+          <h2>No Mail Found</h2>
+        </div>
       )}
     </div>
   );

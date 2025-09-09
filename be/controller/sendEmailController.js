@@ -42,7 +42,9 @@ const sendEmail = async (req, res) => {
 const getEmail = async (req, res) => {
     try {
         const result = await emailModel.find();
-        res.status(200).json({ message: "Email Details", result })
+        const totalUnread = await emailModel.countDocuments({markAsRead_db: false});
+        const totalBoomark = await emailModel.countDocuments({important_db: true});
+        res.status(200).json({ message: "Email Details", result,totalUnread ,totalBoomark })
     } catch (err) {
         console.log("internal error", err)
         res.status(500).json({ message: "internal error", err: err.message })

@@ -25,3 +25,9 @@
     gap:20px;
     background: hsl(180, 1%, 86%);
 }
+sup{
+    width:30px;
+    height:30px;
+    border-radius:100%;
+    padding:2px;
+}

@@ -8,7 +8,8 @@ import { Editor } from "react-draft-wysiwyg";
 import { EditorState, convertFromRaw, convertToRaw } from "draft-js";
 import "react-draft-wysiwyg/dist/react-draft-wysiwyg.css";
 import draftToHtml from "draftjs-to-html";
-import axios from 'axios';
+import axios from "axios";
+import Spinner from "react-bootstrap/Spinner";
 
 const ComposeEmail = () => {
   const [editorState, setEditorState] = useState(() =>
@@ -17,8 +18,10 @@ const ComposeEmail = () => {
   const [emailTo, setEmailTo] = useState("");
   const [subject, setSubject] = useState("");
   const [text, setText] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
 
   const handleSendEmail = async () => {
+    setIsLoading(true);
     try {
       const result = await axios.post(
         `http://localhost:3000/user/send-mail`,
@@ -35,19 +38,22 @@ const ComposeEmail = () => {
       );
 
       console.log("Email Send Successfully", result);
-      setEmailTo("")
-      setSubject("")
-      setText("")
+      setEmailTo("");
+      setSubject("");
+      setText("");
+      setEditorState("");
+      alert(result.data.message + result.data.err.code);
     } catch (err) {
       console.log("internal error", err);
     }
+    setIsLoading(false);
   };
 
-  const handleEditorChange = (state)=>{
+  const handleEditorChange = (state) => {
     setEditorState(state);
     const html = draftToHtml(convertToRaw(state.getCurrentContent()));
-    setText(html)
-  }
+    setText(html);
+  };
   return (
     <div className={styles.main}>
       <div></div>
@@ -84,8 +90,30 @@ const ComposeEmail = () => {
         editorClassName={styles.editorClassName}
       />
       <div className={styles.btn}>
-        <Button variant="outline-dark" onClick={()=>{handleSendEmail()}}>Send</Button>
+        <Button
+          disabled={isLoading === true}
+          variant="outline-dark"
+          onClick={() => {
+            handleSendEmail();
+          }}
+        >
+          Send
+        </Button>
       </div>
+      {isLoading === true && (
+        <div className={styles.btndiv}>
+          <Button variant="primary" disabled>
+            <Spinner
+              as="span"
+              animation="grow"
+              size="sm"
+              role="status"
+              aria-hidden="true"
+            />
+            Loading...
+          </Button>
+        </div>
+      )}
     </div>
   );
 };
