@@ -6,7 +6,13 @@ import Button from "react-bootstrap/Button";
 import Navbar from "react-bootstrap/Navbar";
 import NavDropdown from "react-bootstrap/NavDropdown";
 import styles from "./Header.module.css";
+import { useNavigate } from "react-router-dom";
+
 const Header = () => {
+  const navigate = useNavigate()
+  const goToProfile = ()=>{
+    navigate("/profile")
+  }
   return (
     <div className={styles.main}>
       <Form className="d-flex justify-content-between">
@@ -18,7 +24,7 @@ const Header = () => {
           />
           <Button variant="outline-success">Search</Button>
         </span>
-        <div className={styles.profilelogo}>RS</div>
+        <div className={styles.profilelogo} onClick={goToProfile}>RS</div>
       </Form>
     </div>
   );

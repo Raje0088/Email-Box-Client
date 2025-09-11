@@ -12,11 +12,14 @@ import {
 } from "../store/Redux";
 import { useSelector, useDispatch } from "react-redux";
 import OpenEmail from "../components/OpenEmail";
+import { useNavigate } from "react-router-dom";
 
 const Dashboard = () => {
   const dispatch = useDispatch();
+  const navigate = useNavigate();
   const [isCompose, setIsCompose] = useState(false);
   const [isInbox, setIsInbox] = useState(false);
+  const [isSend, setIsSend] = useState(false);
   const [isImportant, setIsImportant] = useState(false);
   const [type, setType] = useState("");
   const totalUnreadEmail = useSelector(
@@ -29,6 +32,13 @@ const Dashboard = () => {
     (state) => state.inboxToggler.inboxToggle
   );
   console.log("toggle", OpenEmailToggle);
+
+  useEffect(() => {
+    const email = localStorage.getItem("email");
+    if (!email) {
+      navigate("/login");
+    }
+  }, []);
 
   useEffect(() => {
     fetchEmail();
@@ -54,19 +64,28 @@ const Dashboard = () => {
       setIsCompose(true);
       setIsInbox(false);
       setIsImportant(false);
-
+      setIsSend(false);
     }
     if (value === "inbox") {
       setIsCompose(false);
       setIsInbox(true);
       setIsImportant(false);
-      setType("inbox")
+      setIsSend(false);
+      setType("inbox");
     }
     if (value === "important") {
       setIsCompose(false);
       setIsInbox(false);
       setIsImportant(true);
-      setType("important")
+      setIsSend(false);
+      setType("important");
+    }
+    if (value === "send") {
+      setIsCompose(false);
+      setIsInbox(false);
+      setIsImportant(true);
+      setIsSend(true);
+      setType("send");
     }
     dispatch(inboxActions.TogglerFun(false));
   };
@@ -91,7 +110,14 @@ const Dashboard = () => {
         >
           Inbox {totalUnreadEmail > 0 && <sup>{totalUnreadEmail}</sup>}
         </Button>
-        <Button variant="light">Send</Button>
+        <Button
+          variant="light"
+          onClick={() => {
+            handleChange("send");
+          }}
+        >
+          Send
+        </Button>
         <Button
           variant="light"
           onClick={() => {
@@ -106,7 +132,7 @@ const Dashboard = () => {
           <Header />
         </header>
         <div>
-          {(isInbox || isImportant ) && <Inbox type={type} />}
+          {(isInbox || isImportant || isSend) && <Inbox type={type} />}
           {isCompose && <ComposeEmail />}
           {OpenEmailToggle && <OpenEmail />}
         </div>

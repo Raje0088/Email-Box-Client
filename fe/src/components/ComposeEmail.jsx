@@ -1,24 +1,36 @@
-import React, { useState } from "react";
+import React, { useState,useEffect } from "react";
 import styles from "./ComposeEmail.module.css";
 import Form from "react-bootstrap/Form";
 import InputGroup from "react-bootstrap/InputGroup";
-import Button from "react-bootstrap/Button";
 import DraftEditor from "./DraftEditor";
 import { Editor } from "react-draft-wysiwyg";
 import { EditorState, convertFromRaw, convertToRaw } from "draft-js";
 import "react-draft-wysiwyg/dist/react-draft-wysiwyg.css";
 import draftToHtml from "draftjs-to-html";
 import axios from "axios";
+import Button from "react-bootstrap/Button";
 import Spinner from "react-bootstrap/Spinner";
+import { useNavigate } from "react-router-dom";
 
 const ComposeEmail = () => {
+  const navigate = useNavigate()
   const [editorState, setEditorState] = useState(() =>
     EditorState.createEmpty()
   );
   const [emailTo, setEmailTo] = useState("");
+  const [emailBy, setEmailBy] = useState("");
   const [subject, setSubject] = useState("");
   const [text, setText] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+
+  useEffect(()=>{
+   const mail = localStorage.getItem("email")
+   if(mail){
+     setEmailBy(mail)
+   }else{
+    navigate("/login")
+   }
+  },[])
 
   const handleSendEmail = async () => {
     setIsLoading(true);
@@ -26,6 +38,7 @@ const ComposeEmail = () => {
       const result = await axios.post(
         `http://localhost:3000/user/send-mail`,
         {
+          emailBy:emailBy,
           emailTo: emailTo,
           subject: subject,
           text: text,
@@ -42,7 +55,7 @@ const ComposeEmail = () => {
       setSubject("");
       setText("");
       setEditorState("");
-      alert(result.data.message + result.data.err.code);
+      alert(result.data.message);
     } catch (err) {
       console.log("internal error", err);
     }

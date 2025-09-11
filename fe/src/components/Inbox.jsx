@@ -18,19 +18,33 @@ const Inbox = ({ type = "inbox" }) => {
   const [sendAllMail, setSendAllMail] = useState([]);
   const [sendMail, setSendMail] = useState([]);
   const dispatch = useDispatch();
+  const emailBy = "rajchincholkar58@gmail.com"
 
   useEffect(() => {
     fetchEmail();
   }, []);
+
   useEffect(() => {
     let data;
     if (type === "important") {
       data = sendAllMail.filter((item) => item.important_db === true);
+    }else if(type === "send"){
+      fetchSendMail()
     } else {
       data = sendAllMail;
     }
     setSendMail(data);
   }, [type]);
+
+  const fetchSendMail = async()=>{
+    try{
+      const result = await axios.get(`http://localhost:3000/user/mail-sendby/${emailBy}`)
+      setSendMail(result.data.result)
+    }catch(err){
+      console.log("internal error",err)
+    }
+  }
+
   const fetchEmail = async () => {
     try {
       const result = await axios.get("http://localhost:3000/user/get-email");

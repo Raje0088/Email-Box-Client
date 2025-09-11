@@ -2,8 +2,9 @@ const mongoose = require("mongoose")
 
 
 const emailSchema = new mongoose.Schema({
-    subject_db:String,
+    emailBy_db:String,
     emailTo_db:String,
+    subject_db:String,
     text_db:String,
     markAsRead_db:{type:Boolean, default:false},
     important_db:{type:Boolean, default:false},

@@ -40,12 +40,29 @@ const inboxSlice = createSlice({
     }
 })
 
+const authSlice = createSlice({
+    name:"auth",
+    initialState:{auth:false},
+    reducers:{
+        onLogin:(state,action)=>{
+            state.auth = true;
+        },
+        onLogout:(state,action)=>{
+            state.auth = false;
+        },
+        toggleLogin:(state,action)=>{
+            state.auth = !state.auth;
+        }
+    }
+})
+
 const store = configureStore({
     reducer:{
         TotalEmailCount:emailSlice.reducer,
         TotalImpCount:impSlice.reducer,
         selectedEmailData:openEmailSlice.reducer,
         inboxToggler:inboxSlice.reducer,
+        LoginStore:authSlice.reducer,
     }
 })
 
@@ -54,5 +71,6 @@ export const TotalEmailActions = emailSlice.actions;
 export const TotalImpActions = impSlice.actions;
 export const selectedEmailActions = openEmailSlice.actions;
 export const inboxActions = inboxSlice.actions;
+export const LoginActions = authSlice.actions;
 
 export default store
