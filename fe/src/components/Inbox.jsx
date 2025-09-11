@@ -21,7 +21,10 @@ const Inbox = ({ type = "inbox" }) => {
   const emailBy = "rajchincholkar58@gmail.com"
 
   useEffect(() => {
-    fetchEmail();
+   const intervalTimer  = setInterval(()=>{
+      fetchEmail();
+    },2000)
+    return ()=>{clearInterval(intervalTimer)}
   }, []);
 
   useEffect(() => {
